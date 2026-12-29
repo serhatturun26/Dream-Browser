@@ -1,0 +1,54 @@
+name: Dream Browser APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: ZIP dosyasını çıkart
+        run: |
+          mkdir -p project
+          unzip -o Dream-Browser-1.0.zip -d project
+
+      - name: Java 17 kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK kurulumu
+        uses: android-actions/setup-android@v3
+
+      - name: Android SDK 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Gradle kurulumu
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: APK derle
+        working-directory: project
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: APK hazırla
+        run: |
+          cp project/app/build/outputs/apk/debug/app-debug.apk Dream-Browser-1.0.apk
+
+      - name: APK yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dream-Browser-1.0-APK
+          path: Dream-Browser-1.0.apk
+          if-no-files-found: error
