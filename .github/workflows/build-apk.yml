@@ -11,8 +11,16 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: ZIP dosyasini cikart
-        run: unzip -o Dream-Browser-2.9.5.zip -d project
+      - name: En yeni Dream Browser ZIP dosyasini cikart
+        shell: bash
+        run: |
+          ZIP_FILE="$(find . -maxdepth 1 -type f -printf '%f\n' | grep -E '^Dream-Browser-[0-9]+(\.[0-9]+)+\.zip$' | sort -V | tail -n 1 || true)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "::error::Depo kokunde Dream-Browser surum ZIP dosyasi yok"
+            exit 1
+          fi
+          echo "Derlenen kaynak: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
