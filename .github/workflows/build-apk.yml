@@ -1,38 +1,56 @@
 name: Dream Browser Signed APK
+
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+
     steps:
       - uses: actions/checkout@v4
+
       - name: ZIP dosyasini cikart
         run: unzip -o Dream-Browser-2.0.zip -d project
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Android SDK
+
+      - name: Android SDK 37 kurulumu
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" "build-tools;36.0.0"
+
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            --install "platforms;android-37.0" "build-tools;36.0.0"
+
+          if [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s "$SDK_ROOT/platforms/android-37.0" \
+              "$SDK_ROOT/platforms/android-37"
+          fi
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
           cache-disabled: true
+
       - name: Imzali APK
         env:
           DREAM_SIGNING_B64: ${{ secrets.DREAM_SIGNING_B64 }}
         working-directory: project
         run: python3 scripts/build_signed.py
+
       - uses: actions/upload-artifact@v4
         with:
           name: Dream-Browser-APK
