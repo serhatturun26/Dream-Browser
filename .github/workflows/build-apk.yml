@@ -19,12 +19,33 @@ jobs:
       - name: ZIP dosyasini cikart
         run: unzip -o Dream-Browser-2.0.zip -d project
 
+      - name: SDK 37.2 proje ayari
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/app/build.gradle.kts")
+          s = p.read_text()
+
+          old = "compileSdk = 37"
+          new = """compileSdk {
+              version = release(37) {
+                  minorApiLevel = 2
+              }
+          }"""
+
+          if old not in s:
+              raise SystemExit("compileSdk ayari bulunamadi")
+
+          p.write_text(s.replace(old, new, 1))
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK 37 kurulumu
+      - name: Android SDK 37.2 kurulumu
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -33,12 +54,7 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            --install "platforms;android-37.0" "build-tools;36.0.0"
-
-          if [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
-            ln -s "$SDK_ROOT/platforms/android-37.0" \
-              "$SDK_ROOT/platforms/android-37"
-          fi
+            --install "platforms;android-37.2" "build-tools;36.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
