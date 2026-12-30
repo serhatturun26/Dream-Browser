@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ZIP dosyasini cikart
-        run: unzip -o Dream-Browser-2.3.zip -d project
+        run: unzip -o Dream-Browser-2.5.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
